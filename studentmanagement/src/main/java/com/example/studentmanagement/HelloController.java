@@ -11,6 +11,11 @@ import java.util.List;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.HttpStatus;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.web.bind.annotation.RequestParam;
 @RestController
 public class HelloController {
     private final StudentService service;
@@ -71,12 +76,46 @@ public class HelloController {
                 .body(convertToDTO(saved));
     }
     @GetMapping("/student")
-    public List<StudentResponseDTO> getstudent(){
-        return service.getAllStudents()
-        .stream()
-        .map(this::convertToDTO)
-        .toList();
+public ResponseEntity<Page<StudentResponseDTO>> getAllStudents(
+
+        @RequestParam(defaultValue = "0") int page,
+        @RequestParam(defaultValue = "5") int size,
+        @RequestParam(defaultValue = "id") String sortBy,
+        @RequestParam(defaultValue = "asc") String direction) {
+if (!sortBy.equals("id") &&
+    !sortBy.equals("name") &&
+    !sortBy.equals("age") &&
+    !sortBy.equals("email")) {
+
+    throw new IllegalArgumentException("Invalid sorting field");
+}
+    Sort.Direction sortDirection;
+
+    if (direction.equalsIgnoreCase("desc")) {
+        sortDirection = Sort.Direction.DESC;
+    } else {
+        sortDirection = Sort.Direction.ASC;
     }
+
+    Pageable pageable = PageRequest.of(
+            page,
+            size,
+            Sort.by(sortDirection, sortBy)
+    );
+    if (page < 0) {
+    throw new IllegalArgumentException("Page number cannot be negative");
+}
+
+if (size < 1 || size > 100) {
+    throw new IllegalArgumentException("Page size must be between 1 and 100");
+}
+
+    Page<StudentResponseDTO> students =
+            service.getAllStudents(pageable)
+                    .map(this::convertToDTO);
+
+    return ResponseEntity.ok(students);
+}
     @GetMapping("/student/{id}")
     public ResponseEntity<StudentResponseDTO> ma(@PathVariable int id) {
 
