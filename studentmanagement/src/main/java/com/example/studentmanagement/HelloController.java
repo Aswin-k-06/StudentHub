@@ -75,6 +75,122 @@ public class HelloController {
                 .status(HttpStatus.CREATED)
                 .body(convertToDTO(saved));
     }
+    @PutMapping("/student/{id}/age")
+    public ResponseEntity<String> updateStudentAge(
+            @PathVariable int id,
+            @RequestParam int age) {
+
+        int updated = service.updateStudentAge(id, age);
+
+        if (updated == 0) {
+            return ResponseEntity.notFound().build();
+        }
+
+        return ResponseEntity.ok("Student age updated successfully");
+    }
+    @GetMapping("/student/search/advanced")
+    public ResponseEntity<List<StudentResponseDTO>> advancedSearch(
+            @RequestParam int age,
+            @RequestParam String name,
+            @RequestParam String domain) {
+
+        List<Student> students =
+                service.searchStudents(age, name, domain);
+
+        List<StudentResponseDTO> result = students.stream()
+                .map(this::convertToDTO)
+                .toList();
+
+        return ResponseEntity.ok(result);
+}
+    @GetMapping("/student/age/less")
+    public ResponseEntity<List<StudentResponseDTO>> getStudentsYoungerThan(
+            @RequestParam int age) {
+
+        List<Student> students = service.getStudentsYoungerThan(age);
+
+        List<StudentResponseDTO> result = students.stream()
+                .map(this::convertToDTO)
+                .toList();
+
+        return ResponseEntity.ok(result);
+    }
+
+
+    @GetMapping("/student/age/between")
+    public ResponseEntity<List<StudentResponseDTO>> getStudentsBetweenAges(
+            @RequestParam int minAge,
+            @RequestParam int maxAge) {
+
+        List<Student> students = service.getStudentsBetweenAges(minAge, maxAge);
+
+        List<StudentResponseDTO> result = students.stream()
+                .map(this::convertToDTO)
+                .toList();
+
+        return ResponseEntity.ok(result);
+    }
+
+
+    @GetMapping("/student/sort/age")
+    public ResponseEntity<List<StudentResponseDTO>> getStudentsSortedByAge() {
+
+        List<Student> students = service.getStudentsSortedByAge();
+
+        List<StudentResponseDTO> result = students.stream()
+                .map(this::convertToDTO)
+                .toList();
+
+        return ResponseEntity.ok(result);
+    }
+    @GetMapping("/student/age/atleast")
+    public ResponseEntity<List<StudentResponseDTO>> getStudentsAtLeastAge(
+            @RequestParam int age) {
+
+        List<Student> students = service.getStudentsAtLeastAge(age);
+
+        List<StudentResponseDTO> result = students.stream()
+                .map(this::convertToDTO)
+                .toList();
+
+        return ResponseEntity.ok(result);
+    }
+    @GetMapping("/student/age/greater")
+    public ResponseEntity<List<StudentResponseDTO>> getStudentsOlderThan(
+            @RequestParam int age) {
+
+        List<Student> students = service.getStudentsOlderThan(age);
+
+        List<StudentResponseDTO> result = students.stream()
+                .map(this::convertToDTO)
+                .toList();
+
+        return ResponseEntity.ok(result);
+    }
+    @GetMapping("/student/search/contains")
+    public ResponseEntity<List<StudentResponseDTO>> searchStudentsContaining(
+            @RequestParam String name) {
+
+        List<Student> students = service.searchStudentsByName(name);
+
+        List<StudentResponseDTO> result = students.stream()
+                .map(this::convertToDTO)
+                .toList();
+
+        return ResponseEntity.ok(result);
+    }
+    @GetMapping("/student/search")
+public ResponseEntity<List<StudentResponseDTO>> searchStudents(
+        @RequestParam String name) {
+
+    List<Student> students = service.getStudentsByName(name);
+
+    List<StudentResponseDTO> result = students.stream()
+            .map(this::convertToDTO)
+            .toList();
+
+    return ResponseEntity.ok(result);
+}
     @GetMapping("/student")
 public ResponseEntity<Page<StudentResponseDTO>> getAllStudents(
 

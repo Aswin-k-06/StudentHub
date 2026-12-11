@@ -9,6 +9,44 @@ import org.springframework.data.domain.Pageable;
 
 @Service
 public class StudentService {
+    @Transactional
+    public int updateStudentAge(int id, int age) {
+        return repository.updateStudentAge(id, age);
+    }
+    @Transactional(readOnly = true)
+    public List<Student> searchStudents(int age, String name, String domain) {
+        return repository.searchStudents(age, name, domain);
+    }
+    @Transactional(readOnly = true)
+    public List<Student> getStudentsYoungerThan(int age) {
+        return repository.findByAgeLessThan(age);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Student> getStudentsBetweenAges(int minAge, int maxAge) {
+        return repository.findByAgeBetween(minAge, maxAge);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Student> getStudentsSortedByAge() {
+        return repository.findAllByOrderByAgeAsc();
+    }
+    @Transactional(readOnly = true)
+    public List<Student> getStudentsAtLeastAge(int age) {
+        return repository.findByAgeGreaterThanEqual(age);
+    }
+    @Transactional(readOnly = true)
+    public List<Student> getStudentsOlderThan(int age) {
+        return repository.findByAgeGreaterThan(age);
+    }
+    @Transactional(readOnly = true)
+    public List<Student> searchStudentsByName(String name) {
+        return repository.findByNameContaining(name);
+    }
+    @Transactional(readOnly = true)
+    public List<Student> getStudentsByName(String name) {
+        return repository.findByName(name);
+    }
     @Transactional(readOnly = true)
     public Page<Student> getAllStudents(Pageable pageable) {
         return repository.findAll(pageable);
