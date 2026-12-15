@@ -1,6 +1,7 @@
 
 package com.example.studentmanagement;
-
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.HttpStatus;
@@ -17,7 +18,8 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 @Tag(name = "Students", description = "Student management APIs")
 @RestController
 public class HelloController {
-
+    private static final Logger logger =
+        LoggerFactory.getLogger(HelloController.class);
     private final StudentService service;
 
     public HelloController(StudentService service) {
@@ -101,7 +103,7 @@ public class HelloController {
         student.email = dto.email;
 
         Student saved = service.addStudent(student, dto.departmentId);
-
+        logger.info("Student created successfully with ID: {}", saved.id);
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(convertToDTO(saved));
@@ -116,7 +118,7 @@ public class HelloController {
             @RequestParam int age) {
 
         int updated = service.updateStudentAge(id, age);
-
+        logger.info("Student updated successfully with ID: {}", id);
         if (updated == 0) {
             return ResponseEntity.notFound().build();
         }
@@ -331,7 +333,7 @@ public class HelloController {
             @PathVariable int id) {
 
         Student s = service.delete(id);
-
+        logger.info("Student deleted successfully with ID: {}", s.id);
         return ResponseEntity.ok(convertToDTO(s));
     }
 }
