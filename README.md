@@ -1,4 +1,4 @@
-# Student Management System
+# StudentHub
 
 A RESTful backend application built using Java and Spring Boot to manage students and departments. The project demonstrates REST API development, relational database management, validation, exception handling, testing, and API documentation.
 
